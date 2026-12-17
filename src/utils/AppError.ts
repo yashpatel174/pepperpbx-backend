@@ -51,7 +51,7 @@ export const handleError = (res: Response, error: unknown): Response => {
   ) {
     return res.status(409).json({
       success: false,
-      message: "Extension already exists under this user context",
+      message: "Extension already exists under this domain",
     });
   }
 
@@ -59,7 +59,7 @@ export const handleError = (res: Response, error: unknown): Response => {
   if (error instanceof Error) {
     const message = error.message;
 
-    if (message === "Extension already exists under this user context") {
+    if (message === "Extension already exists under this domain") {
       return res.status(409).json({
         success: false,
         message,

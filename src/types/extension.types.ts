@@ -5,10 +5,15 @@ export interface DomainRow extends RowDataPacket {
   domain: string;
 }
 
-export interface ExtensionListQuery {
+export interface ListQuery {
   page: number;
   pageSize: number;
   search: string;
+  showAll: boolean;
+  domain?: string;
+}
+
+export interface AgentStatusQuery {
   showAll: boolean;
   domain?: string;
 }

@@ -1,96 +1,62 @@
-# Dependencies
-node_modules/
-.pnp/
-.pnp.js
+==========================================
+ENVIRONMENT FILES
+==========================================
 
-# Build output
-dist/
-build/
-out/
+.env .env.* **/.env */.env.
 
-# TypeScript
-*.tsbuildinfo
+Allow safe environment templates
 
-# Environment variables
-.env
-.env.*
-!.env.example
-!.env.sample
+!.env.example !.env.example.* !/.env.example !/.env.example.*
 
-# Logs
-logs/
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
+!.env.template !**/.env.template
 
-# Runtime data
-pids/
-*.pid
-*.seed
-*.pid.lock
+==========================================
+SECRETS AND CREDENTIALS
+==========================================
 
-# Coverage and testing
-coverage/
-.nyc_output/
-test-results/
-playwright-report/
+*.pem *.key *.p12 *.pfx *.jks *.keystore *.ppk
 
-# Cache
-.cache/
-.parcel-cache/
-.eslintcache
-.stylelintcache
-.turbo/
+id_rsa id_rsa.* id_ed25519 id_ed25519.*
 
-# Temporary files
-tmp/
-temp/
-*.tmp
-*.temp
-*.bak
-*.swp
-*.swo
+credentials.json service-account.json secrets.json client_secret.json token.json
 
-# OS generated files
-.DS_Store
-Thumbs.db
-Desktop.ini
+**/credentials/ **/secrets/ **/private/ **/certificates/ **/keys/
 
-# IDE and editors
-.vscode/*
-!.vscode/extensions.json
-!.vscode/settings.json
-.idea/
-*.sublime-workspace
+==========================================
+CLOUD CREDENTIALS
+==========================================
 
-# Debug
-debug/
-*.stackdump
+.aws/ .azure/ .gcloud/ .ssh/
 
-# TypeDoc
-docs/
+.netrc
 
-# Optional: Local database files
-*.sqlite
-*.sqlite3
-*.db
+==========================================
+PACKAGE MANAGER CREDENTIALS
+==========================================
+Review before ignoring project-level configuration
+because these files may contain non-sensitive settings.
+.npmrc
+.pypirc
+==========================================
+DOCKER CREDENTIALS
+==========================================
 
-# Optional: Uploads and generated files
-uploads/*
-!uploads/.gitkeep
+.docker/config.json
 
-# Optional: Docker overrides
-docker-compose.override.yml
+==========================================
+DATABASE BACKUPS AND LOCAL DATA
+==========================================
 
-# Optional: Serverless
-.serverless/
+*.sql.gz *.dump *.sqlite *.sqlite3 *.db
 
-# Optional: Vercel
-.vercel/
+==========================================
+TERRAFORM STATE
+==========================================
 
-# Optional: Local certificates and keys
-*.pem
-*.key
-*.crt
+*.tfstate .tfstate. .terraform/
+
+==========================================
+LOGS AND DEBUG OUTPUT
+==========================================
+
+.log logs/ npm-debug.log yarn-debug.log* debug.log

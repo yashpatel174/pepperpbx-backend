@@ -1,0 +1,13 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const gateway_controller_1 = require("../controllers/gateway.controller");
+const asyncHandler_1 = require("../middleware/asyncHandler");
+const router = (0, express_1.Router)();
+router.post("/", (0, asyncHandler_1.asyncHandler)(gateway_controller_1.createGateway));
+router.get("/", (0, asyncHandler_1.asyncHandler)(gateway_controller_1.getGateways));
+router.patch("/toggle-status", (0, asyncHandler_1.asyncHandler)(gateway_controller_1.toggleGatewayStatus));
+router.patch("/toggle-enabled-status", (0, asyncHandler_1.asyncHandler)(gateway_controller_1.toggleGatewayEnableStatus));
+router.get("/:gateway_uuid", (0, asyncHandler_1.asyncHandler)(gateway_controller_1.getGatewayDetails));
+router.patch("/:gateway_uuid", (0, asyncHandler_1.asyncHandler)(gateway_controller_1.updateGateway));
+exports.default = router;

@@ -17,7 +17,7 @@ import {
   validateGatewayToggle,
   validateUpdateGateway,
 } from "../validation/gateway.validation";
-import { validateGatewayUUID } from "../validation/uuid.validation";
+import { validateUUID } from "../validation/uuid.validation";
 
 export const createGateway = async (
   req: Request,
@@ -80,7 +80,7 @@ export const getGatewayDetails = async (
   res: Response,
 ): Promise<void> => {
   // Validate UUID from route parameters.
-  const gateway_uuid = validateGatewayUUID(req.params.gateway_uuid);
+  const gateway_uuid = validateUUID(req.params.gateway_uuid);
 
   // Fetch gateway details.
   const gateway = await getGatewayDetailsService(gateway_uuid);
@@ -96,7 +96,7 @@ export const updateGateway = async (
   req: Request<{ gateway_uuid: string }>,
   res: Response,
 ): Promise<void> => {
-  const gateway_uuid = validateGatewayUUID(req.params.gateway_uuid);
+  const gateway_uuid = validateUUID(req.params.gateway_uuid);
 
   const payload = validateUpdateGateway(req.body);
 

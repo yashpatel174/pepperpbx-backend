@@ -10,7 +10,7 @@ import {
   updateExtensionService,
   updateExtensionStatus,
 } from "../services/extension.service";
-import { ExtensionListQuery, ExtensionPayload } from "../types/extension.types";
+import { ListQuery, ExtensionPayload } from "../types/extension.types";
 import { EXTENSION_COLUMNS } from "../utils/columns";
 import { handleError } from "../utils/AppError";
 
@@ -72,7 +72,7 @@ export const getExtensions = async (
     const domain =
       typeof req.query.domain === "string" ? req.query.domain.trim() : "";
 
-    const query: ExtensionListQuery = {
+    const query: ListQuery = {
       page,
       pageSize,
       search,

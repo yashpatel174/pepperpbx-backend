@@ -1,3 +1,5 @@
+import { AgentStatus } from "../types/call_center_agent.types";
+
 export const EXTENSION_COLUMNS = [
   "absolute_codec_string",
   "accountcode",
@@ -41,4 +43,116 @@ export const EXTENSION_COLUMNS = [
   "voicemail_mail_to",
   "voicemail_password",
   "voicemail_transcription_enabled",
+] as const;
+
+export const UPDATE_COLUMNS = [
+  "destination_accountcode",
+  "destination_action",
+  "destination_alternate_action",
+  "destination_area_code",
+  "destination_caller_id_name",
+  "destination_caller_id_number",
+  "destination_cid_name_prefix",
+  "destination_context",
+  "destination_description",
+  "destination_distinctive_ring",
+  "destination_enabled",
+  "destination_hold_music",
+  "destination_number",
+  "destination_order",
+  "destination_prefix",
+  "destination_record",
+  "destination_trunk_prefix",
+  "destination_type",
+  "destination_type_emergency",
+  "destination_type_fax",
+  "destination_type_text",
+  "destination_type_voice",
+  "fax_uuid",
+  "sms_enabled",
+] as const;
+
+export const CREATE_CALL_CENTER_AGENT_ALLOWED_FIELDS = [
+  "agent_name",
+  "agent_type",
+  "agent_call_timeout",
+  "agent_id",
+  "agent_password",
+  "agent_status",
+  "agent_no_answer_delay_time",
+  "agent_max_no_answer",
+  "agent_wrap_up_time",
+  "agent_reject_delay_time",
+  "agent_busy_delay_time",
+  "domain_name",
+  "agent_contact",
+  "agent_record",
+] as const;
+
+export const UPDATE_CALL_CENTER_AGENT_FIELDS = [
+  "agent_name",
+  "agent_type",
+  "agent_call_timeout",
+  "agent_id",
+  "agent_password",
+  "agent_status",
+  "agent_no_answer_delay_time",
+  "agent_max_no_answer",
+  "agent_wrap_up_time",
+  "agent_reject_delay_time",
+  "agent_busy_delay_time",
+  "agent_contact",
+  "agent_record",
+] as const;
+
+export const CALL_CENTER_AGENT_MAX_LENGTHS: Record<string, number> = {
+  agent_name: 255,
+  agent_type: 100,
+  agent_call_timeout: 50,
+  agent_id: 100,
+  agent_password: 255,
+  agent_no_answer_delay_time: 50,
+  agent_max_no_answer: 50,
+  agent_wrap_up_time: 50,
+  agent_reject_delay_time: 50,
+  agent_busy_delay_time: 50,
+  agent_contact: 255,
+};
+
+export const VALID_STATUSES: AgentStatus[] = [
+  "logged-out",
+  "available",
+  "available-on-demand",
+  "on-break",
+];
+
+export const QUEUE_COLUMNS = [
+  "queue_name",
+  "queue_extension",
+  "queue_greeting",
+  "queue_strategy",
+  "queue_moh_sound",
+  "queue_distinctive_ring",
+  "queue_time_base_score",
+  "queue_max_wait_time",
+  "queue_tier_rule_wait_second",
+  "queue_cid_prefix",
+  "queue_discard_abandoned_after",
+  "queue_time_base_score_sec",
+  "queue_max_wait_time_with_no_agent",
+  "queue_max_wait_time_with_no_agent_time_reached",
+  "queue_announce_frequency",
+  "queue_cc_exit_keys",
+  "queue_outbound_caller_id_name",
+  "queue_outbound_caller_id_number",
+  "domain_name",
+  "queue_timeout_action",
+  "queue_announce_sound",
+  "queue_description",
+  "queue_record_template",
+  "queue_tier_rules_apply",
+  "queue_abandoned_resume_allowed",
+  "queue_announce_position",
+  "queue_tier_rule_wait_multiply_level",
+  "queue_tier_rule_no_agent_no_wait",
 ] as const;

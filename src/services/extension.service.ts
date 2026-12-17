@@ -7,10 +7,10 @@ import pool from "../config/db";
 import {
   CreatedExtension,
   CreateExtensionResult,
-  ExtensionListQuery,
   ExtensionListResult,
   ExtensionPayload,
   ExtensionRow,
+  ListQuery,
   ToggleExtensionStatusPayload,
 } from "../types/extension.types";
 import { AppError } from "../utils/AppError";
@@ -261,7 +261,7 @@ export const getCopyExtensionService = async (
 };
 
 export const getExtensionsService = async (
-  query: ExtensionListQuery,
+  query: ListQuery,
 ): Promise<ExtensionListResult> => {
   const { page, pageSize, search, showAll, domain } = query;
 

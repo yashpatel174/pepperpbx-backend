@@ -8,14 +8,26 @@ export const ERROR_MODULES = {
   destination: {
     entity: "Destination",
   },
+  announcement: {
+    entity: "Announcement",
+  },
   routes: {
     entity: "Route",
   },
   inbound: {
     entity: "Inbound",
   },
+  queue: {
+    entity: "Queue",
+  },
   outbound: {
     entity: "Outbound",
+  },
+  callBlock: {
+    entity: "Call block",
+  },
+  callCenterAgent: {
+    entity: "Call center agent",
   },
   plans: {
     entity: "plan",
@@ -29,8 +41,8 @@ export const getDuplicateMessage = (module: ErrorModule): string => {
   const config = ERROR_MODULES[module];
 
   if ("prefix" in config) {
-    return `${config.prefix} ${config.entity} already exists under this user context`;
+    return `${config.prefix} ${config.entity} already exists under this domain`;
   }
 
-  return `${config.entity} already exists under this user context`;
+  return `${config.entity} already exists under this domain`;
 };
