@@ -4,7 +4,7 @@ import {
   UpdateCallBlockPayload,
 } from "../types/call_block.types";
 import { AppError } from "../utils/AppError";
-import { UUID_REGEX } from "./uuid.validation";
+import { UUID_REGEX } from "./uuid.validator";
 
 const isObject = (value: unknown): value is Record<string, unknown> => {
   return typeof value === "object" && value !== null && !Array.isArray(value);

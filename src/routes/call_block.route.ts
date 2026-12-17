@@ -8,8 +8,8 @@ import {
   toggleCallblockStatus,
   updateCallBlock,
 } from "../controllers/call_block.controller.js";
-import { asyncHandler } from "../middleware/asyncHandler.js";
-import { setErrorModule } from "../middleware/errorContext.middleware.js";
+import { asyncHandler } from "../middlewares/asyncHandler.js";
+import { setErrorModule } from "../middlewares/errorContext.middleware.js";
 
 const router = Router();
 

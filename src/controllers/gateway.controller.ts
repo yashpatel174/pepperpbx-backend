@@ -16,8 +16,8 @@ import {
   validateGatewayStatusToggle,
   validateGatewayToggle,
   validateUpdateGateway,
-} from "../validation/gateway.validation";
-import { validateUUID } from "../validation/uuid.validation";
+} from "../validators/gateway.validator";
+import { validateUUID } from "../validators/uuid.validator";
 
 export const createGateway = async (
   req: Request,

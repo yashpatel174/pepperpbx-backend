@@ -6,7 +6,7 @@ import {
   GatewayToggleStatusPayload,
 } from "../types/gateway.types";
 import { AppError } from "../utils/AppError";
-import { UUID_REGEX } from "./uuid.validation";
+import { UUID_REGEX } from "./uuid.validator";
 
 const gatewaySchema: Record<keyof GatewayPayload, FieldRule> = {
   gateway: {

@@ -9,8 +9,8 @@ import {
   toggleDestinationEnableStatus,
   updateDestination,
 } from "../controllers/destination.controller.js";
-import { asyncHandler } from "../middleware/asyncHandler.js";
-import { setErrorModule } from "../middleware/errorContext.middleware.js";
+import { asyncHandler } from "../middlewares/asyncHandler.js";
+import { setErrorModule } from "../middlewares/errorContext.middleware.js";
 
 const router = Router();
 

@@ -19,8 +19,8 @@ import {
   validateCopyCallBlock,
   validateCreateCallBlock,
   validateUpdateCallBlock,
-} from "../validation/call_block.validation";
-import { UUID_REGEX } from "../validation/uuid.validation";
+} from "../validators/call_block.validator";
+import { UUID_REGEX } from "../validators/uuid.validator";
 
 export const createCallBlock = async (
   req: Request,
@@ -132,6 +132,10 @@ export const getCallBlocks = async (
       ...result,
     });
   } catch (error: unknown) {
+    if (error instanceof AppError) {
+      throw error;
+    }
+
     console.error("Get call blocks error:", error);
 
     return res.status(500).json({

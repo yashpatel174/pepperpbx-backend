@@ -8,8 +8,8 @@ import {
   getCallCenterAgents,
   updateCallCenterAgent,
 } from "../controllers/call_center_agent.controller";
-import { asyncHandler } from "../middleware/asyncHandler";
-import { setErrorModule } from "../middleware/errorContext.middleware";
+import { asyncHandler } from "../middlewares/asyncHandler";
+import { setErrorModule } from "../middlewares/errorContext.middleware";
 
 const router = Router();
 

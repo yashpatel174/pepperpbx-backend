@@ -9,8 +9,8 @@ import {
   toggleGatewayStatus,
   updateGateway,
 } from "../controllers/gateway.controller";
-import { asyncHandler } from "../middleware/asyncHandler";
-import { setErrorModule } from "../middleware/errorContext.middleware";
+import { asyncHandler } from "../middlewares/asyncHandler";
+import { setErrorModule } from "../middlewares/errorContext.middleware";
 
 const router = Router();
 

@@ -14,8 +14,8 @@ import {
 import { type ActionOptionDomain } from "../types/destination.types";
 import { ListQuery } from "../types/extension.types";
 import { AppError, handleError } from "../utils/AppError";
-import { validateCreateDestination } from "../validation/destination.validation";
-import { UUID_REGEX, validateUUID } from "../validation/uuid.validation";
+import { validateCreateDestination } from "../validators/destination.validator";
+import { UUID_REGEX, validateUUID } from "../validators/uuid.validator";
 
 export const getActionOptions = async (req: Request, res: Response) => {
   const { domain_name } = req.query;
@@ -95,6 +95,10 @@ export const getDestinations = async (
       ...result,
     });
   } catch (error: unknown) {
+    if (error instanceof AppError) {
+      throw error;
+    }
+
     console.error("Get destinations error:", error);
 
     return res.status(500).json({
@@ -184,7 +188,7 @@ export const toggleDestinationEnableStatus = async (
 
   res.status(200).json({
     success: true,
-    message: "Gateway statuses toggled successfully",
+    message: "Destination statuses toggled successfully",
     data: result,
   });
 };

@@ -9,12 +9,12 @@ import {
   updateAnnouncement,
 } from "../services/announcement.service";
 import { ListQuery } from "../types/extension.types";
-import { handleError } from "../utils/AppError";
+import { AppError, handleError } from "../utils/AppError";
 import {
   validateCreateAnnouncement,
   validateUpdateAnnouncement,
-} from "../validation/announcement.validationl";
-import { validateUUID } from "../validation/uuid.validation";
+} from "../validators/announcement.validator";
+import { validateUUID } from "../validators/uuid.validator";
 
 export const getPlayActionOptions = async (
   req: Request<{}, {}, {}, { domain_name: string }>,
@@ -88,6 +88,10 @@ export const getAnnouncements = async (
       ...result,
     });
   } catch (error: unknown) {
+    if (error instanceof AppError) {
+      throw error;
+    }
+
     console.error("Get announcements error:", error);
 
     return res.status(500).json({

@@ -21,8 +21,8 @@ import type {
   ActionOptionsByDomain,
 } from "../types/destination.types";
 import { ListQuery } from "../types/extension.types";
-import { UPDATE_COLUMNS } from "../utils/columns";
-import { validateDestinationConditions } from "../validation/destination.validation";
+import { UPDATE_COLUMNS } from "../constants/columns";
+import { validateDestinationConditions } from "../validators/destination.validator";
 
 const TABLE = "destinations";
 

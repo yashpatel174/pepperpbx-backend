@@ -25,7 +25,11 @@ export const getPlayActionOptionsService = async (
     `,
     [domainName],
   );
-  const domainId = await domain[0].id;
+  if (domain.length === 0) {
+    throw AppError.notFound("Domain");
+  }
+
+  const domainId = domain[0].id;
 
   const query = `
     SELECT

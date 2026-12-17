@@ -12,8 +12,8 @@ import {
 import { CreateCallCenterQueuePayload } from "../types/call_center.types";
 import { ListQuery } from "../types/extension.types";
 import { AppError, handleError } from "../utils/AppError";
-import { validateCreateCallCenterQueue } from "../validation/call_center.validation";
-import { QUEUE_COLUMNS } from "../utils/columns";
+import { validateCreateCallCenterQueue } from "../validators/call_center.validator";
+import { QUEUE_COLUMNS } from "../constants/columns";
 
 export interface DomainRow extends RowDataPacket {
   id: number;
@@ -29,7 +29,7 @@ export const callCenterGreetingController = async (
 ) => {
   const { domain_name } = req.query;
   const result = await callCenterGreetingService(String(domain_name));
-  res.status(201).json({
+  res.status(200).json({
     success: true,
     message: "Call center greeting fetched successfully",
     result: { domain_name: result },
@@ -225,6 +225,10 @@ export const getCallCenters = async (
       ...result,
     });
   } catch (error: unknown) {
+    if (error instanceof AppError) {
+      throw error;
+    }
+
     console.error("Get call centers error:", error);
 
     return res.status(500).json({

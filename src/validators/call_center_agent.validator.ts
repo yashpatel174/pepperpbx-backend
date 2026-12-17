@@ -9,8 +9,8 @@ import {
   CREATE_CALL_CENTER_AGENT_ALLOWED_FIELDS,
   UPDATE_CALL_CENTER_AGENT_FIELDS,
   VALID_STATUSES,
-} from "../utils/columns";
-import { UUID_REGEX } from "./uuid.validation";
+} from "../constants/columns";
+import { UUID_REGEX } from "./uuid.validator";
 
 const getRequiredString = (
   body: Record<string, unknown>,

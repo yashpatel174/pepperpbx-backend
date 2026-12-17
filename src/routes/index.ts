@@ -1,13 +1,14 @@
 import express from "express";
-const app = express();
-import extensionRoutes from "./extension.route";
-import gatewayRoutes from "./gateway.route";
-import destinationRoutes from "./destination.route";
-import hiveUserRoutes from "./hiveuser.route";
 import announcementRoutes from "./announcement.route";
 import callBlockRoutes from "./call_block.route";
-import callCenterAgentRoutes from "./call_center_agent.route";
 import callCenterRoutes from "./call_center.route";
+import callCenterAgentRoutes from "./call_center_agent.route";
+import destinationRoutes from "./destination.route";
+import extensionRoutes from "./extension.route";
+import gatewayRoutes from "./gateway.route";
+import hiveUserRoutes from "./hiveuser.route";
+
+const app = express();
 
 app.use("/extensions", extensionRoutes);
 app.use("/gateways", gatewayRoutes);

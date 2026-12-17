@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { getDomains } from "../controllers/hiveuser.controller.js";
-import { asyncHandler } from "../middleware/asyncHandler.js";
+import { asyncHandler } from "../middlewares/asyncHandler.js";
 
 const router = Router();
 

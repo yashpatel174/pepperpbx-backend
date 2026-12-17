@@ -1,4 +1,5 @@
 import {
+  type ExecuteValues,
   type PoolConnection,
   type ResultSetHeader,
   type RowDataPacket,
@@ -14,25 +15,29 @@ import {
   ToggleExtensionStatusPayload,
 } from "../types/extension.types";
 import { AppError } from "../utils/AppError";
-import { EXTENSION_COLUMNS } from "../utils/columns";
+import { EXTENSION_COLUMNS } from "../constants/columns";
 
 const TABLE = "`extensions`";
 
 export const createExtensionService = async (
   payload: ExtensionPayload,
 ): Promise<CreateExtensionResult> => {
+  if (typeof payload.user_context !== "string" || !payload.user_context.trim()) {
+    throw AppError.validation("User context is required");
+  }
+
   const [domain] = await pool.execute<RowDataPacket[]>(
     "SELECT * FROM domains WHERE domain = ?",
     [payload.user_context],
   );
 
   if (domain.length === 0) {
-    throw new AppError("Domain not found");
+    throw AppError.notFound("Domain");
   }
 
   const userContext = Number(domain?.[0]?.id);
   if (!userContext) {
-    throw new AppError("User context is required");
+    throw AppError.validation("User context is required");
   }
 
   // 2. Validate extension and range.
@@ -53,7 +58,7 @@ export const createExtensionService = async (
     !Number.isSafeInteger(range) ||
     range < 1
   ) {
-    throw new AppError("Valid extension number and range are required");
+    throw AppError.validation("Valid extension number and range are required");
   }
 
   // 3. Select columns.
@@ -69,11 +74,11 @@ export const createExtensionService = async (
 
   // 4. Validate required fields.
   if (!columns.includes("extension")) {
-    throw new AppError("Extension column is required");
+    throw AppError.validation("Extension column is required");
   }
 
   if (!columns.includes("user_context")) {
-    throw new AppError("User context column is required");
+    throw AppError.validation("User context column is required");
   }
 
   const accountcode =
@@ -89,7 +94,7 @@ export const createExtensionService = async (
     !Number.isSafeInteger(Number(accountcode)) ||
     Number(accountcode) < 0
   ) {
-    throw new AppError("Valid accountcode is required");
+    throw AppError.validation("Valid accountcode is required");
   }
 
   const normalizedAccountcode = Number(accountcode);
@@ -401,8 +406,12 @@ export const getExtensionService = async (
     [extension],
   );
 
+  if (rows.length === 0) {
+    return null;
+  }
+
   const data = { ...rows[0], user_context: rows[0].domain };
-  return data ?? null;
+  return data;
 };
 
 export const updateExtensionService = async (
@@ -417,13 +426,19 @@ export const updateExtensionService = async (
     throw new AppError("Valid payload is required");
   }
 
-  // 1. Validate required fields.
-  if (typeof payload.extension !== "string" || !payload.extension.trim()) {
-    throw new AppError("Extension number is required");
+  // 1. Validate fields only when they are actually provided.
+  if (
+    Object.prototype.hasOwnProperty.call(payload, "extension") &&
+    (typeof payload.extension !== "string" || !payload.extension.trim())
+  ) {
+    throw AppError.validation("Extension number is required");
   }
 
-  if (payload.accountcode === undefined || payload.accountcode === null) {
-    throw new AppError("Account code is required");
+  if (
+    Object.prototype.hasOwnProperty.call(payload, "accountcode") &&
+    (payload.accountcode === undefined || payload.accountcode === null)
+  ) {
+    throw AppError.validation("Account code is required");
   }
 
   // 2. Reject unexpected fields.
@@ -437,36 +452,40 @@ export const updateExtensionService = async (
     throw new AppError(`Invalid fields: ${invalidFields.join(", ")}`);
   }
 
-  // 3. Normalize unique fields.
-  const extension = payload.extension.trim();
+  // 3. Check uniqueness only when the extension number is being changed.
+  if (typeof payload.extension === "string") {
+    const extension = payload.extension.trim();
 
-  // 4. Check whether the extension already exists
-  //    under the same user_context, excluding the current record.
-  const [existingExtensions] = await pool.execute<RowDataPacket[]>(
-    `
-      SELECT extension_uuid
-      FROM ${TABLE}
-      WHERE extension = ?
-        AND extension_uuid <> ?
-      LIMIT 1
-    `,
-    [extension, extension_uuid],
-  );
+    const [existingExtensions] = await pool.execute<RowDataPacket[]>(
+      `
+        SELECT extension_uuid
+        FROM ${TABLE}
+        WHERE extension = ?
+          AND extension_uuid <> ?
+        LIMIT 1
+      `,
+      [extension, extension_uuid],
+    );
 
-  if (existingExtensions.length > 1) {
-    throw new AppError("Extension already exists under this user context");
+    if (existingExtensions.length > 1) {
+      throw new AppError("Extension already exists under this user context");
+    }
   }
 
-  // 5. Preserve existing update behavior:
-  //    Missing/undefined fields become NULL.
-  //    Explicit false, 0, and null are preserved.
+  // 4. Apply only the supplied columns; explicit null still clears a field.
   const updateColumns = EXTENSION_COLUMNS.filter(
-    (column) => column !== "user_context",
+    (column) =>
+      column !== "user_context" &&
+      Object.prototype.hasOwnProperty.call(payload, column),
   );
 
-  const values = updateColumns.map((column) => {
+  if (updateColumns.length === 0) {
+    throw AppError.validation("Valid payload is required");
+  }
+
+  const values: ExecuteValues[] = updateColumns.map((column) => {
     if (column === "extension") {
-      return extension;
+      return String(payload.extension).trim();
     }
 
     const value = payload[column];
@@ -539,7 +558,7 @@ export const updateExtensionStatus = async (
   }
 
   if (typeof enabled !== "boolean") {
-    throw new AppError("Enabled must be a valid boolean value");
+    throw AppError.validation("Enabled must be a valid boolean value");
   }
 
   const sql = `

@@ -15,8 +15,8 @@ import {
   validateBulkAgentStatus,
   validateCreateCallCenterAgent,
   validateUpdateCallCenterAgent,
-} from "../validation/call_center_agent.validation";
-import { UUID_REGEX } from "../validation/uuid.validation";
+} from "../validators/call_center_agent.validator";
+import { UUID_REGEX } from "../validators/uuid.validator";
 
 export const createCallCenterAgent = async (
   req: Request,
@@ -76,6 +76,10 @@ export const getCallCenterAgents = async (
       ...result,
     });
   } catch (error: unknown) {
+    if (error instanceof AppError) {
+      throw error;
+    }
+
     console.error("Get call center agents error:", error);
 
     return res.status(500).json({

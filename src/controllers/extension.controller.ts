@@ -11,8 +11,8 @@ import {
   updateExtensionStatus,
 } from "../services/extension.service";
 import { ListQuery, ExtensionPayload } from "../types/extension.types";
-import { EXTENSION_COLUMNS } from "../utils/columns";
-import { handleError } from "../utils/AppError";
+import { EXTENSION_COLUMNS } from "../constants/columns";
+import { AppError, handleError } from "../utils/AppError";
 
 export const createExtension = async (
   req: Request,
@@ -88,6 +88,10 @@ export const getExtensions = async (
       ...result,
     });
   } catch (error: unknown) {
+    if (error instanceof AppError) {
+      throw error;
+    }
+
     console.error("Get extensions error:", error);
 
     return res.status(500).json({

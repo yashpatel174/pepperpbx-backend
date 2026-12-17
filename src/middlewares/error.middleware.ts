@@ -13,11 +13,21 @@ interface ErrorLocals {
   errorModule?: ErrorModule;
 }
 
+interface JsonParseError extends SyntaxError {
+  status?: number;
+  type?: string;
+}
+
 const isDatabaseError = (error: unknown): error is DatabaseError => {
   return (
     error instanceof Error && "code" in error && typeof error.code === "string"
   );
 };
+
+const isJsonParseError = (error: unknown): error is JsonParseError =>
+  error instanceof SyntaxError &&
+  "status" in error &&
+  (error as JsonParseError).status === 400;
 
 export const errorMiddleware = (
   error: unknown,
@@ -35,7 +45,10 @@ export const errorMiddleware = (
 
   const locals = res.locals as ErrorLocals;
 
-  if (error instanceof AppError) {
+  if (isJsonParseError(error)) {
+    statusCode = 400;
+    message = "Invalid JSON payload";
+  } else if (error instanceof AppError) {
     statusCode = error.isOperational ? error.statusCode : 500;
 
     message = error.isOperational ? error.message : "Internal server error";
@@ -88,7 +101,11 @@ export const errorMiddleware = (
 
   // Log internal details; never expose SQL messages or stack traces.
   console.error({
-    error: error instanceof Error ? error.message : error,
+    error: isJsonParseError(error)
+      ? "Malformed JSON payload"
+      : error instanceof Error
+        ? error.message
+        : error,
     stack: error instanceof Error ? error.stack : undefined,
     path: req.originalUrl,
     method: req.method,

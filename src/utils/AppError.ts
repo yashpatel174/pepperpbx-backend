@@ -55,6 +55,19 @@ export const handleError = (res: Response, error: unknown): Response => {
     });
   }
 
+  // Honor explicit 4xx status codes from application validation errors.
+  if (
+    error instanceof AppError &&
+    error.isOperational &&
+    error.statusCode >= 400 &&
+    error.statusCode < 500
+  ) {
+    return res.status(error.statusCode).json({
+      success: false,
+      message: error.message,
+    });
+  }
+
   // Handle custom application errors.
   if (error instanceof Error) {
     const message = error.message;

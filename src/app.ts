@@ -1,7 +1,7 @@
 import cors from "cors";
 import express from "express";
-import commonRoutes from "./routes/common.route";
-import { errorMiddleware } from "./middleware/error.middleware";
+import commonRoutes from "./routes/index";
+import { errorMiddleware } from "./middlewares/error.middleware";
 
 const app = express();
 
