@@ -1,62 +1,167 @@
-==========================================
-ENVIRONMENT FILES
-==========================================
 
-.env .env.* **/.env */.env.
+# ==========================================
+# DEPENDENCIES
+# ==========================================
 
-Allow safe environment templates
+node_modules/
+vendor/
+bower_components/
 
-!.env.example !.env.example.* !/.env.example !/.env.example.*
+# ==========================================
+# BUILD OUTPUT
+# ==========================================
 
-!.env.template !**/.env.template
+dist/
+build/
+out/
+target/
+tests/
+test-reports/
+.opencode/
+.next/
+.nuxt/
+.output/
+.svelte-kit/
+.parcel-cache/
+.turbo/
+.angular/
+coverage/
 
-==========================================
-SECRETS AND CREDENTIALS
-==========================================
+# ==========================================
+# ENVIRONMENT FILES
+# ==========================================
 
-*.pem *.key *.p12 *.pfx *.jks *.keystore *.ppk
+.env
+.env.*
+**/.env
+**/.env.*
 
-id_rsa id_rsa.* id_ed25519 id_ed25519.*
+# Allow safe environment templates
+!.env.example
+!.env.example.*
+!**/.env.example
+!**/.env.example.*
 
-credentials.json service-account.json secrets.json client_secret.json token.json
+!.env.template
+!.env.template.*
+!**/.env.template
+!**/.env.template.*
 
-**/credentials/ **/secrets/ **/private/ **/certificates/ **/keys/
+# ==========================================
+# SECRETS AND CREDENTIALS
+# ==========================================
 
-==========================================
-CLOUD CREDENTIALS
-==========================================
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.ppk
 
-.aws/ .azure/ .gcloud/ .ssh/
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
 
+credentials.json
+service-account.json
+secrets.json
+client_secret.json
+token.json
+
+**/credentials/
+**/secrets/
+**/private/
+**/certificates/
+**/keys/
+
+# ==========================================
+# CLOUD CREDENTIALS
+# ==========================================
+
+.aws/
+.azure/
+.gcloud/
+.ssh/
 .netrc
 
-==========================================
-PACKAGE MANAGER CREDENTIALS
-==========================================
-Review before ignoring project-level configuration
-because these files may contain non-sensitive settings.
-.npmrc
-.pypirc
-==========================================
-DOCKER CREDENTIALS
-==========================================
+# ==========================================
+# PACKAGE MANAGER CREDENTIALS
+# ==========================================
+
+# Review before ignoring project-level configuration
+# .npmrc
+# .pypirc
+
+# ==========================================
+# DOCKER CREDENTIALS
+# ==========================================
 
 .docker/config.json
 
-==========================================
-DATABASE BACKUPS AND LOCAL DATA
-==========================================
+# ==========================================
+# DATABASE BACKUPS AND LOCAL DATA
+# ==========================================
 
-*.sql.gz *.dump *.sqlite *.sqlite3 *.db
+*.sql.gz
+*.dump
+*.sqlite
+*.sqlite3
+*.db
 
-==========================================
-TERRAFORM STATE
-==========================================
+# ==========================================
+# TERRAFORM
+# ==========================================
 
-*.tfstate .tfstate. .terraform/
+*.tfstate
+*.tfstate.*
+.terraform/
 
-==========================================
-LOGS AND DEBUG OUTPUT
-==========================================
+# ==========================================
+# LOGS AND DEBUG OUTPUT
+# ==========================================
 
-.log logs/ npm-debug.log yarn-debug.log* debug.log
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+debug.log*
+
+# ==========================================
+# OPERATING SYSTEM FILES
+# ==========================================
+
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==========================================
+# EDITORS AND IDEs
+# ==========================================
+
+.vscode/
+.idea/
+*.swp
+*.swo
+*.tmp
+
+# ==========================================
+# TESTING AND CACHE
+# ==========================================
+
+.cache/
+.eslintcache
+.stylelintcache
+*.tsbuildinfo
+.nyc_output/
+
+# ==========================================
+# TEMPORARY FILES
+# ==========================================
+
+tmp/
+temp/
+*.bak
+*.orig
