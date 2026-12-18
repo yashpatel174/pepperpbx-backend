@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-
+import { EXTENSION_COLUMNS } from "../constants/columns";
 import {
   createExtensionService,
   deleteExtensionService,
@@ -10,8 +10,7 @@ import {
   updateExtensionService,
   updateExtensionStatus,
 } from "../services/extension.service";
-import { ListQuery, ExtensionPayload } from "../types/extension.types";
-import { EXTENSION_COLUMNS } from "../constants/columns";
+import { ExtensionPayload, ListQuery } from "../types/extension.types";
 import { AppError, handleError } from "../utils/AppError";
 
 export const createExtension = async (

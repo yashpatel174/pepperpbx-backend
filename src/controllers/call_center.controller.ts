@@ -1,27 +1,24 @@
-import { randomUUID } from "crypto";
 import { Request, Response } from "express";
-import { ResultSetHeader, RowDataPacket } from "mysql2/promise";
 
-import pool from "../config/db";
 import {
   callCenterGreetingService,
+  copyCallCenterQueueService,
+  createCallCenterQueueService,
   deleteCallCenterService,
+  getCallCenterQueueDetailsService,
   getCallCenterService,
   toggleCallCenterTierRulesService,
+  updateCallCenterQueueService,
 } from "../services/call_center.service";
 import { CreateCallCenterQueuePayload } from "../types/call_center.types";
 import { ListQuery } from "../types/extension.types";
 import { AppError, handleError } from "../utils/AppError";
-import { validateCreateCallCenterQueue } from "../validators/call_center.validator";
-import { QUEUE_COLUMNS } from "../constants/columns";
-
-export interface DomainRow extends RowDataPacket {
-  id: number;
-}
-
-export interface AgentRow extends RowDataPacket {
-  agent_uuid: string;
-}
+import {
+  validateCopyCallCenterQueue,
+  validateCreateCallCenterQueue,
+  validateUpdateCallCenterQueue,
+} from "../validators/call_center.validator";
+import { UUID_REGEX } from "../validators/uuid.validator";
 
 export const callCenterGreetingController = async (
   req: Request<{}, {}, {}, { domain_name: string }>,
@@ -44,143 +41,41 @@ export const createCallCenterQueueController = async (
     req.body,
   );
 
-  const connection = await pool.getConnection();
+  const data = await createCallCenterQueueService(payload);
 
-  try {
-    await connection.beginTransaction();
+  res.status(201).json({
+    success: true,
+    message: "Call center queue created successfully",
+    data,
+  });
+};
 
-    // 1. Resolve domain hostname into domain ID.
-    const [domains] = await connection.execute<DomainRow[]>(
-      `
-        SELECT id
-        FROM domains
-        WHERE domain = ?
-        LIMIT 1
-      `,
-      [payload.domain_name],
-    );
+export const getCallCenterQueueDetails = async (
+  req: Request<{}, {}, {}, { call_center_queue_uuid?: string }>,
+  res: Response,
+): Promise<Response> => {
+  const call_center_queue_uuid =
+    typeof req.query.call_center_queue_uuid === "string"
+      ? req.query.call_center_queue_uuid.trim()
+      : "";
 
-    const domain = domains[0];
-
-    if (!domain) {
-      throw AppError.validation("Invalid domain_name");
-    }
-
-    const domainId = domain.id;
-
-    // 2. Generate queue UUID.
-    const queueUuid = randomUUID();
-
-    // 3. Validate all agents belong to this domain.
-    const tiers = payload.callcenter_tier ?? [];
-
-    if (tiers.length > 0) {
-      const agentUuids = tiers.map((tier) => tier.call_center_agent_uuid);
-
-      const placeholders = agentUuids.map(() => "?").join(", ");
-
-      const [agents] = await connection.execute<AgentRow[]>(
-        `
-          SELECT call_center_agent_uuid
-          FROM call_center_agent
-          WHERE domain_name = ?
-            AND call_center_agent_uuid IN (${placeholders})
-        `,
-        [domainId, ...agentUuids],
-      );
-
-      const existingAgents = new Set(
-        agents.map((agent) => agent.call_center_agent_uuid),
-      );
-
-      const missingAgents = agentUuids.filter(
-        (uuid) => !existingAgents.has(uuid),
-      );
-
-      if (missingAgents.length > 0) {
-        throw AppError.validation(
-          `Invalid agent UUID(s) or agents not belonging to this domain: ${missingAgents.join(", ")}`,
-        );
-      }
-    }
-
-    // 4. Insert queue.
-    const queueValues = QUEUE_COLUMNS.map((column) => {
-      if (column === "domain_name") {
-        return domainId;
-      }
-
-      return payload[column as keyof CreateCallCenterQueuePayload] ?? null;
-    }) as (string | number | boolean | null)[];
-
-    const queueColumnNames = ["queue_uuid", ...QUEUE_COLUMNS];
-
-    const queuePlaceholders = queueColumnNames.map(() => "?").join(", ");
-
-    const [queueResult] = await connection.execute<ResultSetHeader>(
-      `
-        INSERT INTO call_center_queue (
-          ${queueColumnNames.join(", ")}
-        )
-        VALUES (${queuePlaceholders})
-      `,
-      [queueUuid, ...queueValues],
-    );
-
-    if (queueResult.affectedRows !== 1) {
-      throw new Error("Queue creation failed");
-    }
-
-    // 5. Insert all tiers.
-    if (tiers.length > 0) {
-      const tierRows = tiers.map((tier) => [
-        randomUUID(),
-        queueUuid,
-        tier.call_center_agent_uuid,
-        tier.tier_level,
-        tier.tier_position,
-      ]);
-
-      const tierPlaceholders = tierRows.map(() => "(?, ?, ?, ?, ?)").join(", ");
-
-      const tierValues = tierRows.flat();
-
-      await connection.execute<ResultSetHeader>(
-        `
-          INSERT INTO call_center_tier (
-            call_center_tier_uuid,
-            queue_uuid,
-            call_center_agent_uuid,
-            tier_level,
-            tier_position
-          )
-          VALUES ${tierPlaceholders}
-        `,
-        tierValues,
-      );
-    }
-
-    // 6. Commit both queue and tier records.
-    await connection.commit();
-
-    res.status(201).json({
-      success: true,
-      message: "Call center queue created successfully",
-      data: {
-        queue_uuid: queueUuid,
-        queue_id: queueResult.insertId,
-        queue_name: payload.queue_name,
-        queue_extension: payload.queue_extension,
-        domain_name: payload.domain_name,
-        callcenter_tier: tiers,
-      },
-    });
-  } catch (error) {
-    await connection.rollback();
-    throw error;
-  } finally {
-    connection.release();
+  // Validate UUID (same pattern as agent details).
+  if (!call_center_queue_uuid) {
+    throw AppError.validation("Call center queue UUID is required");
   }
+
+  if (!UUID_REGEX.test(call_center_queue_uuid)) {
+    throw AppError.validation("Invalid call center queue UUID");
+  }
+
+  // Retrieve queue (service throws 404 when missing).
+  const queue = await getCallCenterQueueDetailsService(call_center_queue_uuid);
+
+  return res.status(200).json({
+    success: true,
+    message: "Call center queue details retrieved successfully",
+    data: queue,
+  });
 };
 
 export const getCallCenters = async (
@@ -236,6 +131,48 @@ export const getCallCenters = async (
       message: "Failed to fetch call centers",
     });
   }
+};
+
+export const updateCallCenterQueueController = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
+  // 1. Validate request payload (includes queue_uuid and update-specific rules).
+  const payload = validateUpdateCallCenterQueue(req.body);
+
+  // 2. Delegate transactional update to service.
+  const result = await updateCallCenterQueueService(payload);
+
+  // 3. Return consistent success response.
+  res.status(200).json({
+    success: true,
+    message: "Call center queue updated successfully",
+    data: result,
+  });
+};
+
+export const copyCallCenterQueue = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
+  // 1. Validate required payload fields (queueUuid, newName, newExtension).
+  const { queueUuid, newName, newExtension } = validateCopyCallCenterQueue(
+    req.body,
+  );
+
+  // 2. Replicate queue and tier correspondence transactionally.
+  const copiedQueue = await copyCallCenterQueueService(
+    queueUuid,
+    newName,
+    newExtension,
+  );
+
+  // 3. Return created copy response.
+  res.status(201).json({
+    success: true,
+    message: "Call center queue copied successfully",
+    data: copiedQueue,
+  });
 };
 
 export const toggleCallCenterStatus = async (

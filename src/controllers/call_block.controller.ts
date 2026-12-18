@@ -1,18 +1,14 @@
 import { Request, Response } from "express";
-import { ResultSetHeader, RowDataPacket } from "mysql2/promise";
-import pool from "../config/db";
 import {
   copyCallBlockService,
+  createCallBlockService,
   deleteCallBlockService,
   getCallBlockDeatilService,
   getCallBlocksService,
   toggleCallblockStatusService,
   updateCallBlockService,
 } from "../services/call_block.service";
-import {
-  CallBlockRow,
-  CreateCallBlockPayload,
-} from "../types/call_block.types";
+import { CreateCallBlockPayload } from "../types/call_block.types";
 import { ListQuery } from "../types/extension.types";
 import { AppError, handleError } from "../utils/AppError";
 import {
@@ -29,64 +25,14 @@ export const createCallBlock = async (
   // 1. Validate request payload
   const payload: CreateCallBlockPayload = validateCreateCallBlock(req.body);
 
-  const [domain] = await pool.execute<RowDataPacket[]>(
-    `
-    SELECT * FROM domains WHERE domain = ?
-    `,
-    [payload.domain_name],
-  );
+  // 2. Delegate domain resolution and persistence to service layer.
+  const created = await createCallBlockService(payload);
 
-  if (domain.length === 0) {
-    throw new AppError("Domain not found", 404);
-  }
-
-  // 2. Insert call block
-  const [result] = await pool.execute<ResultSetHeader>(
-    `
-        INSERT INTO call_block (
-          extension_uuid,
-          call_block_direction,
-          call_block_name,
-          call_block_action,
-          call_block_country_code,
-          call_block_number,
-          domain_name,
-          call_block_enabled,
-          call_block_description
-        )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `,
-    [
-      payload.extension_uuid,
-      payload.call_block_direction,
-      payload.call_block_name,
-      payload.call_block_action,
-      payload.call_block_country_code,
-      payload.call_block_number,
-      domain[0].id,
-      payload.call_block_enabled,
-      payload.call_block_description,
-    ],
-  );
-
-  // 3. Fetch the newly created record
-  const [rows] = await pool.execute<CallBlockRow[]>(
-    `SELECT * FROM call_block WHERE id = ? LIMIT 1`,
-    [result.insertId],
-  );
-
-  if (rows.length === 0) {
-    throw new AppError(
-      "Call block was created but could not be retrieved",
-      500,
-    );
-  }
-
-  // 4. Return response
+  // 3. Return response
   res.status(201).json({
     success: true,
     message: "Call block created successfully",
-    data: rows[0],
+    data: created,
   });
 };
 

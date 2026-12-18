@@ -3,12 +3,70 @@ import pool from "../config/db";
 import {
   CallBlockListResult,
   CallBlockRow,
+  CreateCallBlockPayload,
   UpdateCallBlockPayload,
 } from "../types/call_block.types";
 import { ListQuery } from "../types/extension.types";
 import { AppError } from "../utils/AppError";
 
 const TABLE = "call_block";
+
+export const createCallBlockService = async (
+  payload: CreateCallBlockPayload,
+): Promise<CallBlockRow> => {
+  const [domain] = await pool.execute<RowDataPacket[]>(
+    `
+    SELECT id
+    FROM domains
+    WHERE domain = ?
+    LIMIT 1
+    `,
+    [payload.domain_name],
+  );
+
+  if (domain.length === 0) {
+    throw AppError.notFound("Domain");
+  }
+
+  const [result] = await pool.execute<ResultSetHeader>(
+    `
+      INSERT INTO call_block (
+        extension_uuid,
+        call_block_direction,
+        call_block_name,
+        call_block_action,
+        call_block_country_code,
+        call_block_number,
+        domain_name,
+        call_block_enabled,
+        call_block_description
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `,
+    [
+      payload.extension_uuid,
+      payload.call_block_direction,
+      payload.call_block_name,
+      payload.call_block_action,
+      payload.call_block_country_code,
+      payload.call_block_number,
+      domain[0].id,
+      payload.call_block_enabled,
+      payload.call_block_description,
+    ],
+  );
+
+  const [rows] = await pool.execute<CallBlockRow[]>(
+    `SELECT * FROM call_block WHERE id = ? LIMIT 1`,
+    [result.insertId],
+  );
+
+  if (rows.length === 0) {
+    throw new AppError("Call block was created but could not be retrieved", 500);
+  }
+
+  return rows[0];
+};
 
 export const getCallBlocksService = async (
   query: ListQuery,

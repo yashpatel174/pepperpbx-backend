@@ -1,7 +1,7 @@
-import { Request, Response, NextFunction } from "express";
-import { AppError } from "../utils/AppError";
-import { getDuplicateMessage } from "../constants/error.constants";
+import { NextFunction, Request, Response } from "express";
 import type { ErrorModule } from "../constants/error.constants";
+import { getDuplicateMessage } from "../constants/error.constants";
+import { AppError } from "../utils/AppError";
 
 interface DatabaseError extends Error {
   code?: string;

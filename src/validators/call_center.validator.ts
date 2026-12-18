@@ -1,8 +1,11 @@
 import {
   CallCenterTierPayload,
+  CopyCallCenterQueuePayload,
   CreateCallCenterQueuePayload,
+  UpdateCallCenterQueuePayload,
 } from "../types/call_center.types";
 import { AppError } from "../utils/AppError";
+import { UUID_REGEX } from "./uuid.validator";
 
 const REQUIRED_STRING_FIELDS = [
   "domain_name",
@@ -51,6 +54,26 @@ const ALLOWED_FIELDS = new Set<string>([
   "queue_outbound_caller_id_number",
   "callcenter_tier",
 ]);
+
+const UPDATE_ALLOWED_FIELDS = new Set<string>([
+  "queue_uuid",
+  "queue_name",
+  "queue_extension",
+  "queue_strategy",
+  "queue_time_base_score",
+  ...OPTIONAL_STRING_FIELDS,
+  ...NUMERIC_FIELDS,
+  ...BOOLEAN_FIELDS,
+  "queue_outbound_caller_id_number",
+  "callcenter_tier",
+]);
+
+const UPDATE_STRING_FIELDS = [
+  "queue_name",
+  "queue_extension",
+  "queue_strategy",
+  "queue_time_base_score",
+] as const;
 
 const MAX_LENGTH: Record<string, number> = {
   domain_name: 255,
@@ -172,66 +195,19 @@ const toOptionalBoolean = (value: unknown, field: string): boolean => {
   return value;
 };
 
-export const validateCreateCallCenterQueue = (
-  payload: unknown,
-): CreateCallCenterQueuePayload => {
-  if (
-    typeof payload !== "object" ||
-    payload === null ||
-    Array.isArray(payload)
-  ) {
-    throw AppError.validation("Valid payload is required");
+const validateCallCenterTiers = (tiers: unknown): CallCenterTierPayload[] => {
+  if (tiers === undefined) {
+    return [];
   }
 
-  const body = payload as Record<string, unknown>;
-
-  const invalidFields = Object.keys(body).filter(
-    (field) => !ALLOWED_FIELDS.has(field),
-  );
-
-  if (invalidFields.length) {
-    throw AppError.validation(`Invalid fields: ${invalidFields.join(", ")}`);
-  }
-
-  const result: Record<string, unknown> = {};
-
-  // Required strings
-  for (const field of REQUIRED_STRING_FIELDS) {
-    result[field] = toRequiredString(body[field], field, MAX_LENGTH[field]);
-  }
-
-  // Optional strings
-  for (const field of OPTIONAL_STRING_FIELDS) {
-    result[field] = toOptionalString(body[field], field, MAX_LENGTH[field]);
-  }
-
-  // Numeric fields
-  for (const field of NUMERIC_FIELDS) {
-    result[field] = toOptionalInteger(body[field], field);
-  }
-
-  // BIGINT must remain a string to avoid JS precision loss.
-  result.queue_outbound_caller_id_number = toOptionalBigIntString(
-    body.queue_outbound_caller_id_number,
-    "queue_outbound_caller_id_number",
-  );
-
-  // Boolean fields
-  for (const field of BOOLEAN_FIELDS) {
-    result[field] = toOptionalBoolean(body[field], field);
-  }
-
-  // Tier validation
-  const tiers = body.callcenter_tier;
-
-  if (tiers !== undefined && !Array.isArray(tiers)) {
+  if (!Array.isArray(tiers)) {
     throw AppError.validation("callcenter_tier must be an array");
   }
 
   const normalizedTiers: CallCenterTierPayload[] = [];
   const agentUuids = new Set<string>();
 
-  for (const [index, tier] of (tiers ?? []).entries()) {
+  for (const [index, tier] of tiers.entries()) {
     if (typeof tier !== "object" || tier === null || Array.isArray(tier)) {
       throw AppError.validation(
         `callcenter_tier[${index}] must be a valid object`,
@@ -301,7 +277,223 @@ export const validateCreateCallCenterQueue = (
     });
   }
 
-  result.callcenter_tier = normalizedTiers;
+  return normalizedTiers;
+};
+
+export const validateCreateCallCenterQueue = (
+  payload: unknown,
+): CreateCallCenterQueuePayload => {
+  if (
+    typeof payload !== "object" ||
+    payload === null ||
+    Array.isArray(payload)
+  ) {
+    throw AppError.validation("Valid payload is required");
+  }
+
+  const body = payload as Record<string, unknown>;
+
+  const invalidFields = Object.keys(body).filter(
+    (field) => !ALLOWED_FIELDS.has(field),
+  );
+
+  if (invalidFields.length) {
+    throw AppError.validation(`Invalid fields: ${invalidFields.join(", ")}`);
+  }
+
+  const result: Record<string, unknown> = {};
+
+  // Required strings
+  for (const field of REQUIRED_STRING_FIELDS) {
+    result[field] = toRequiredString(body[field], field, MAX_LENGTH[field]);
+  }
+
+  // Optional strings
+  for (const field of OPTIONAL_STRING_FIELDS) {
+    result[field] = toOptionalString(body[field], field, MAX_LENGTH[field]);
+  }
+
+  // Numeric fields
+  for (const field of NUMERIC_FIELDS) {
+    result[field] = toOptionalInteger(body[field], field);
+  }
+
+  // BIGINT must remain a string to avoid JS precision loss.
+  result.queue_outbound_caller_id_number = toOptionalBigIntString(
+    body.queue_outbound_caller_id_number,
+    "queue_outbound_caller_id_number",
+  );
+
+  // Boolean fields
+  for (const field of BOOLEAN_FIELDS) {
+    result[field] = toOptionalBoolean(body[field], field);
+  }
+
+  result.callcenter_tier = validateCallCenterTiers(body.callcenter_tier);
 
   return result as unknown as CreateCallCenterQueuePayload;
+};
+
+export const validateCopyCallCenterQueue = (
+  payload: unknown,
+): CopyCallCenterQueuePayload => {
+  if (
+    typeof payload !== "object" ||
+    payload === null ||
+    Array.isArray(payload)
+  ) {
+    throw AppError.validation("Valid payload is required");
+  }
+
+  const body = payload as Record<string, unknown>;
+  const allowedFields = new Set(["queueUuid", "newName", "newExtension"]);
+  const invalidFields = Object.keys(body).filter(
+    (field) => !allowedFields.has(field),
+  );
+
+  if (invalidFields.length > 0) {
+    throw AppError.validation(`Invalid fields: ${invalidFields.join(", ")}`);
+  }
+
+  const queueUuid =
+    typeof body.queueUuid === "string" ? body.queueUuid.trim() : "";
+  const newName = typeof body.newName === "string" ? body.newName.trim() : "";
+  const newExtension =
+    typeof body.newExtension === "string" ? body.newExtension.trim() : "";
+
+  if (!queueUuid) {
+    throw AppError.validation("queueUuid is required");
+  }
+
+  if (!UUID_REGEX.test(queueUuid)) {
+    throw AppError.validation("Invalid queueUuid");
+  }
+
+  if (!newName) {
+    throw AppError.validation("newName is required");
+  }
+
+  if (newName.length > MAX_LENGTH.queue_name) {
+    throw AppError.validation(
+      `newName must not exceed ${MAX_LENGTH.queue_name} characters`,
+    );
+  }
+
+  if (!newExtension) {
+    throw AppError.validation("newExtension is required");
+  }
+
+  if (newExtension.length > MAX_LENGTH.queue_extension) {
+    throw AppError.validation(
+      `newExtension must not exceed ${MAX_LENGTH.queue_extension} characters`,
+    );
+  }
+
+  return {
+    queueUuid,
+    newName,
+    newExtension,
+  };
+};
+
+export const validateUpdateCallCenterQueue = (
+  payload: unknown,
+): UpdateCallCenterQueuePayload => {
+  if (
+    typeof payload !== "object" ||
+    payload === null ||
+    Array.isArray(payload)
+  ) {
+    throw AppError.validation("Valid payload is required");
+  }
+
+  const body = payload as Record<string, unknown>;
+
+  // domain_name is intentionally not updatable to preserve domain isolation.
+  if ("domain_name" in body) {
+    throw AppError.validation("domain_name cannot be updated");
+  }
+
+  const invalidFields = Object.keys(body).filter(
+    (field) => !UPDATE_ALLOWED_FIELDS.has(field),
+  );
+
+  if (invalidFields.length) {
+    throw AppError.validation(`Invalid fields: ${invalidFields.join(", ")}`);
+  }
+
+  const queueUuid =
+    typeof body.queue_uuid === "string" ? body.queue_uuid.trim() : "";
+
+  if (!queueUuid) {
+    throw AppError.validation("queue_uuid is required");
+  }
+
+  if (!UUID_REGEX.test(queueUuid)) {
+    throw AppError.validation("Invalid queue_uuid");
+  }
+
+  const result: Record<string, unknown> = {
+    queue_uuid: queueUuid,
+  };
+
+  let hasUpdatableField = false;
+
+  for (const field of UPDATE_STRING_FIELDS) {
+    if (!(field in body)) {
+      continue;
+    }
+
+    hasUpdatableField = true;
+    result[field] = toRequiredString(body[field], field, MAX_LENGTH[field]);
+  }
+
+  for (const field of OPTIONAL_STRING_FIELDS) {
+    if (!(field in body)) {
+      continue;
+    }
+
+    hasUpdatableField = true;
+    result[field] = toOptionalString(body[field], field, MAX_LENGTH[field]);
+  }
+
+  for (const field of NUMERIC_FIELDS) {
+    if (!(field in body)) {
+      continue;
+    }
+
+    hasUpdatableField = true;
+    result[field] = toOptionalInteger(body[field], field);
+  }
+
+  if ("queue_outbound_caller_id_number" in body) {
+    hasUpdatableField = true;
+    result.queue_outbound_caller_id_number = toOptionalBigIntString(
+      body.queue_outbound_caller_id_number,
+      "queue_outbound_caller_id_number",
+    );
+  }
+
+  for (const field of BOOLEAN_FIELDS) {
+    if (!(field in body)) {
+      continue;
+    }
+
+    hasUpdatableField = true;
+    if (typeof body[field] !== "boolean") {
+      throw AppError.validation(`${field} must be a boolean`);
+    }
+    result[field] = body[field] as boolean;
+  }
+
+  if ("callcenter_tier" in body) {
+    hasUpdatableField = true;
+    result.callcenter_tier = validateCallCenterTiers(body.callcenter_tier);
+  }
+
+  if (!hasUpdatableField) {
+    throw AppError.validation("At least one field is required to update");
+  }
+
+  return result as unknown as UpdateCallCenterQueuePayload;
 };
