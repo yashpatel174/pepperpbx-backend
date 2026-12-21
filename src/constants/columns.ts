@@ -156,3 +156,17 @@ export const QUEUE_COLUMNS = [
   "queue_tier_rule_wait_multiply_level",
   "queue_tier_rule_no_agent_no_wait",
 ] as const;
+
+export const CONFERENCE_COLUMNS = [
+  "conference_name",
+  "conference_extension",
+  "conference_pin_number",
+  "conference_profile",
+  "conference_flags",
+  "conference_email_address",
+  "conference_account_code",
+  "domain_name",
+  "conference_order",
+  "conference_description",
+  "conference_enabled",
+] as const;

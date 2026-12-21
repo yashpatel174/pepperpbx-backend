@@ -32,6 +32,9 @@ export const ERROR_MODULES = {
   conferenceCenter: {
     entity: "Conference center",
   },
+  conference: {
+    entity: "Conference",
+  },
   plans: {
     entity: "plan",
     prefix: "This",
