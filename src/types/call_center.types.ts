@@ -88,7 +88,7 @@ export interface CallCenterListResult {
 }
 
 export interface CallCenterQueueDetails extends Record<string, unknown> {
-  queue_uuid: string;
+  call_center_queue_uuid: string;
   domain_name: string;
   callcenter_tier: CallCenterTierPayload[];
 }

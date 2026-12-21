@@ -183,20 +183,32 @@ const toOptionalBigIntString = (
   return normalized;
 };
 
+const toBooleanValue = (value: unknown, field: string): boolean => {
+  if (typeof value === "boolean") {
+    return value;
+  }
+
+  if (value === 0 || value === 1) {
+    return value === 1;
+  }
+
+  if (value === "0" || value === "1") {
+    return value === "1";
+  }
+
+  throw AppError.validation(`${field} must be a boolean (true/false or 0/1)`);
+};
+
 const toOptionalBoolean = (value: unknown, field: string): boolean => {
   if (value === undefined || value === null) {
     return false;
   }
 
-  if (typeof value !== "boolean") {
-    throw AppError.validation(`${field} must be a boolean`);
-  }
-
-  return value;
+  return toBooleanValue(value, field);
 };
 
 const validateCallCenterTiers = (tiers: unknown): CallCenterTierPayload[] => {
-  if (tiers === undefined) {
+  if (tiers === undefined || tiers === null) {
     return [];
   }
 
@@ -233,6 +245,20 @@ const validateCallCenterTiers = (tiers: unknown): CallCenterTierPayload[] => {
       typeof item.call_center_agent_uuid === "string"
         ? item.call_center_agent_uuid.trim()
         : "";
+
+    const hasTierLevel =
+      item.tier_level !== undefined &&
+      item.tier_level !== null &&
+      item.tier_level !== "";
+    const hasTierPosition =
+      item.tier_position !== undefined &&
+      item.tier_position !== null &&
+      item.tier_position !== "";
+
+    // callcenter_tier is optional; skip empty/placeholder entries.
+    if (!agentUuid && !hasTierLevel && !hasTierPosition) {
+      continue;
+    }
 
     if (!agentUuid) {
       throw AppError.validation(
@@ -407,12 +433,31 @@ export const validateUpdateCallCenterQueue = (
     throw AppError.validation("Valid payload is required");
   }
 
-  const body = payload as Record<string, unknown>;
+  const raw = payload as Record<string, unknown>;
+  const values =
+    raw.values &&
+    typeof raw.values === "object" &&
+    raw.values !== null &&
+    !Array.isArray(raw.values)
+      ? (raw.values as Record<string, unknown>)
+      : null;
+
+  // Support both { ...fields } and { values: { ...fields } } request shapes.
+  const body: Record<string, unknown> = values
+    ? {
+        ...values,
+        ...(typeof raw.queue_uuid === "string" && !("queue_uuid" in values)
+          ? { queue_uuid: raw.queue_uuid }
+          : {}),
+      }
+    : raw;
 
   // domain_name is intentionally not updatable to preserve domain isolation.
-  if ("domain_name" in body) {
-    throw AppError.validation("domain_name cannot be updated");
-  }
+  delete body.domain_name;
+
+  // if ("domain_name" in body) {
+  //   throw AppError.validation("domain_name cannot be updated");
+  // }
 
   const invalidFields = Object.keys(body).filter(
     (field) => !UPDATE_ALLOWED_FIELDS.has(field),
@@ -480,10 +525,7 @@ export const validateUpdateCallCenterQueue = (
     }
 
     hasUpdatableField = true;
-    if (typeof body[field] !== "boolean") {
-      throw AppError.validation(`${field} must be a boolean`);
-    }
-    result[field] = body[field] as boolean;
+    result[field] = toBooleanValue(body[field], field);
   }
 
   if ("callcenter_tier" in body) {

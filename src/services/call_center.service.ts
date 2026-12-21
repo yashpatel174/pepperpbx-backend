@@ -591,7 +591,7 @@ export const getCallCenterQueueDetailsService = async (
 
   return {
     ...(queue as Record<string, unknown>),
-    queue_uuid: String(queue.queue_uuid),
+    call_center_queue_uuid: String(queue.queue_uuid),
     domain_name: String(queue.domain_name),
     callcenter_tier,
   } as CallCenterQueueDetails;
@@ -658,7 +658,9 @@ export const copyCallCenterQueueService = async (
     );
 
     if (duplicateRows.length > 0) {
-      throw AppError.conflict("Queue extension already exists under this domain");
+      throw AppError.conflict(
+        "Queue extension already exists under this domain",
+      );
     }
 
     // 4. Replicate queue row directly in SQL with new UUID, name, and extension.
@@ -713,11 +715,13 @@ export const copyCallCenterQueueService = async (
       [queueUuid],
     );
 
-    const callcenter_tier: CallCenterTierPayload[] = sourceTierRows.map((row) => ({
-      call_center_agent_uuid: String(row.call_center_agent_uuid),
-      tier_level: Number(row.tier_level),
-      tier_position: Number(row.tier_position),
-    }));
+    const callcenter_tier: CallCenterTierPayload[] = sourceTierRows.map(
+      (row) => ({
+        call_center_agent_uuid: String(row.call_center_agent_uuid),
+        tier_level: Number(row.tier_level),
+        tier_position: Number(row.tier_position),
+      }),
+    );
 
     if (callcenter_tier.length > 0) {
       const tierRows = callcenter_tier.map((tier) => [
@@ -761,7 +765,9 @@ export const copyCallCenterQueueService = async (
 
     const copiedQueue = copiedQueueRows[0];
     if (!copiedQueue) {
-      throw new Error("Queue copy succeeded but replicated record could not be retrieved");
+      throw new Error(
+        "Queue copy succeeded but replicated record could not be retrieved",
+      );
     }
 
     await connection.commit();
@@ -769,7 +775,7 @@ export const copyCallCenterQueueService = async (
 
     return {
       ...(copiedQueue as Record<string, unknown>),
-      queue_uuid: newQueueUuid,
+      call_center_queue_uuid: newQueueUuid,
       domain_name: String(domainRow.domain),
       callcenter_tier,
     } as CallCenterQueueDetails;

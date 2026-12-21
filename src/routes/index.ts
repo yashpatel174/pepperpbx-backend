@@ -7,6 +7,7 @@ import destinationRoutes from "./destination.route";
 import extensionRoutes from "./extension.route";
 import gatewayRoutes from "./gateway.route";
 import hiveUserRoutes from "./hiveuser.route";
+import conferenceCenterRoutes from "./conference_center.route";
 
 const app = express();
 
@@ -18,5 +19,6 @@ app.use("/phrases", announcementRoutes);
 app.use("/callblocks", callBlockRoutes);
 app.use("/callCentersAgents", callCenterAgentRoutes);
 app.use("/callCenters", callCenterRoutes);
+app.use("/conference/center", conferenceCenterRoutes);
 
 export default app;

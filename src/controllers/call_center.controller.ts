@@ -124,7 +124,7 @@ export const getCallCenters = async (
       throw error;
     }
 
-    console.error("Get call centers error:", error);
+    
 
     return res.status(500).json({
       success: false,
@@ -138,7 +138,26 @@ export const updateCallCenterQueueController = async (
   res: Response,
 ): Promise<void> => {
   // 1. Validate request payload (includes queue_uuid and update-specific rules).
-  const payload = validateUpdateCallCenterQueue(req.body);
+  const body = req.body as Record<string, unknown>;
+  const values =
+    body?.values &&
+    typeof body.values === "object" &&
+    body.values !== null &&
+    !Array.isArray(body.values)
+      ? (body.values as Record<string, unknown>)
+      : null;
+
+  // Support payloads sent as { values: { ... } } (and optional top-level queue_uuid).
+  const payloadInput = values
+    ? {
+        ...values,
+        ...(typeof body.queue_uuid === "string" && !("queue_uuid" in values)
+          ? { queue_uuid: body.queue_uuid }
+          : {}),
+      }
+    : body;
+
+  const payload = validateUpdateCallCenterQueue(payloadInput);
 
   // 2. Delegate transactional update to service.
   const result = await updateCallCenterQueueService(payload);

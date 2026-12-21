@@ -29,6 +29,9 @@ export const ERROR_MODULES = {
   callCenterAgent: {
     entity: "Call center agent",
   },
+  conferenceCenter: {
+    entity: "Conference center",
+  },
   plans: {
     entity: "plan",
     prefix: "This",
